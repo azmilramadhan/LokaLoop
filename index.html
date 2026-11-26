@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LokaOS — Smart Co-Living &amp; 5-Year ROI Simulator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --ink: #241C1C;
+      --mut: #685F5A;
+      --line: #E6DFD6;
+      --soft: #F3EDE5;
+      --acc: #5C1616;
+      --em: #059669;
+      --gd: #D97706;
+      color-scheme: light;
+      box-sizing: border-box;
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    h1, h2, h3, .h { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #5C1616;
+      color: #FFFFFF;
+      padding-top: env(safe-area-inset-top, 0px);
+      box-shadow: 0 2px 10px rgba(36, 28, 28, 0.14);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(36, 28, 28, 0.03);
+    }
+    .mut { color: var(--mut); }
+    .acc { color: var(--acc); }
+    .tab {
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 3px solid transparent;
+      color: #E9D2D2;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: #FFFFFF; }
+    .tab.on { color: #FFFFFF; border-color: #F59E0B; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: #5C1616; }
+    .btn.on { background: #5C1616; color: #FFFFFF; border-color: #5C1616; }
+    input[type=range] { width: 100%; accent-color: #5C1616; cursor: pointer; }
+    table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+    th, td {
+      padding: 8px 8px;
+      text-align: right;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--mut); font-weight: 600; }
+    .bar { height: 9px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+    .bar > i { display: block; height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+    .pod {
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--em);
+      background: rgba(5, 150, 105, 0.11);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pod.off {
+      border-color: #CBD5E1;
+      background: var(--soft);
+      color: var(--mut);
+      border-style: dashed;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sec { display: none; }
+    .sec.on { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="max-w-5xl mx-auto px-4 pt-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <!-- Custom LokaLoop Vector Mark (Shophouse + Infinity Loop + Eco Leaf) -->
+        <svg width="44" height="44" viewBox="0 0 64 64" aria-label="LokaLoop Logo" class="shrink-0">
+          <rect width="64" height="64" rx="14" fill="#FAF8F5"/>
+          <!-- Shophouse Roof & Frame -->
+          <path d="M13 27L26 15L39 27" stroke="#059669" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26 15L39 27V38" stroke="#5C1616" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 24V42" stroke="#059669" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+          <!-- Shophouse Windows/Door -->
+          <rect x="21" y="34" width="4" height="6" rx="0.8" fill="#059669"/>
+          <path d="M28 41V34.5H32.5V41" stroke="#D97706" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <!-- Continuous Infinity Loop -->
+          <path d="M15 35C11 41 16 48 23 47C30 46 35 33 43 32C50 31 54 37 51 43C48 48 40 48 35 42" stroke="#5C1616" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M35 42C40 48 48 48 51 43C54 37 50 31 43 32" stroke="#D97706" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Eco Leaf -->
+          <path d="M40 41C41 35 46 32 51 32C50 38 45 41 40 41Z" fill="#059669"/>
+        </svg>
+        <div>
+          <div class="h font-extrabold text-lg leading-tight tracking-tight">LokaOS <span class="font-semibold text-xs px-2 py-0.5 rounded-full ml-1" style="background:rgba(245,158,11,.22);color:#FDE68A">v2.4 Live Demo</span></div>
+          <div class="text-xs mt-0.5" style="color:#E9D2D2">by LokaLoop · Adaptive-Reuse PropTech &amp; 5-Year ROI Simulator</div>
+        </div>
+      </div>
+      <div class="pill self-start sm:self-auto" style="background:rgba(255,255,255,0.14);color:#FFFFFF">
+        <span style="color:#34D399">●</span> PILOT BLDG #01 • JAKARTA CBD BUFFER
+      </div>
+    </div>
+    <nav class="flex gap-1 mt-3 overflow-x-auto">
+      <button class="tab on" data-t="t1">1 · 5-Year Economics</button>
+      <button class="tab" data-t="t2">2 · Edge-AI &amp; IoT Control</button>
+      <button class="tab" data-t="t3">3 · ESG Ledger &amp; Risk Audit</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-5">
+
+  <!-- TAB 1: 5-YEAR FINANCIAL SIMULATOR -->
+  <section id="t1" class="sec on space-y-4">
+    <div class="card">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap gap-2">
+          <button class="btn" data-p="pess">Pessimistic Stress · 65%</button>
+          <button class="btn on" data-p="base">Base Case · BMC Benchmark (85%)</button>
+          <button class="btn" data-p="opt">Optimistic · 95%</button>
+        </div>
+        <span class="text-xs mut font-medium">All figures in USD · Closed-loop unit model</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 text-sm">
+        <label>Portfolio Scale: <b id="vn" class="acc"></b><input id="n" type="range" min="1" max="10" value="1"></label>
+        <label>Steady-State Occupancy (Yrs 2–5): <b id="vs" class="acc"></b><input id="s" type="range" min="50" max="100" value="85"></label>
+        <label>Year-1 Ramp-Up Occupancy: <b id="vr" class="acc"></b><input id="r" type="range" min="50" max="85" value="68"></label>
+      </div>
+    </div>
+
+    <div id="kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+    <div class="card">
+      <div class="flex flex-wrap justify-between items-baseline gap-2 mb-2">
+        <div>
+          <h3 class="font-bold text-base">Cumulative LokaLoop Cash Recovered vs. CAPEX</h3>
+          <p class="text-xs mut">Bars turn emerald green once initial renovation CAPEX is fully recovered.</p>
+        </div>
+        <span class="pill" style="background:rgba(5,150,105,.12);color:var(--em)">55:45 Net Profit Split (LokaLoop : Owner)</span>
+      </div>
+      <div id="chart"></div>
+    </div>
+
+    <div class="card overflow-x-auto">
+      <h3 class="font-bold text-base mb-2">5-Year Cash Flow &amp; Payback Schedule</h3>
+      <div id="tbl"></div>
+    </div>
+
+    <div id="ue" class="grid md:grid-cols-2 gap-4"></div>
+
+    <p class="text-xs mut leading-relaxed">
+      <strong>Methodology &amp; Market Benchmark Notes:</strong> Unit economics are modeled per 3–4 story shophouse (14 co-living pods + ground-floor co-working/lockers) and scale linearly with portfolio size. Payback and IRR represent LokaLoop’s pre-tax return on its $45,000 CAPEX outlay (receiving 55% of NOI over a 5-year horizon, zero terminal value assumed). Year 1 includes a transparent one-time <strong>$2,800 lease-up &amp; launch budget</strong> prior to profit split. Tenant pricing ($220–$280/mo all-inclusive) delivers <strong>20–25% savings</strong> vs. conventional CBD studios + separate utilities ($335/mo benchmark, BPS/McKinsey urban housing data).
+    </p>
+  </section>
+
+  <!-- TAB 2: EDGE-AI & RETROFIT-FIRST IOT CONTROL -->
+  <section id="t2" class="sec space-y-4">
+    <div class="card">
+      <h2 class="font-extrabold text-lg acc">Retrofit-First Tech Moat: 45 Days Post-Permit, Zero Wall Rewiring</h2>
+      <p class="text-sm mut mt-1">
+        Unlike legacy wired BMS systems, wireless LoRaWAN/BLE sub-meters and relays clip directly onto existing breakers and fixtures. Local Edge-AI executes occupancy shutoffs on-site with zero cloud latency.
+      </p>
+      <div class="flex flex-wrap items-center gap-2 mt-3 text-xs font-semibold">
+        <span class="pill" style="background:rgba(92,22,22,.12);color:var(--acc)">Gate 1–3 Cleared</span>
+        <span>→</span>
+        <span class="pill" style="background:rgba(217,119,6,.15);color:var(--gd)">Days 1–10 · Wireless Sensors &amp; Gateway</span>
+        <span>→</span>
+        <span class="pill" style="background:rgba(217,119,6,.15);color:var(--gd)">Days 11–35 · Dry Modular Acoustic Pods</span>
+        <span>→</span>
+        <span class="pill" style="background:rgba(5,150,105,.15);color:var(--em)">Days 36–45 · Solar PV &amp; Commissioning</span>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="card">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h3 class="font-bold">14-Pod Building Floor Simulator</h3>
+          <div class="flex gap-2">
+            <button class="btn" id="allOn">All Occupied</button>
+            <button class="btn" id="night">Vacate 6 Pods</button>
+          </div>
+        </div>
+        <div id="floors" class="space-y-2.5"></div>
+        <div class="mt-3 rounded-xl p-3 text-center text-xs sm:text-sm font-semibold" style="background:rgba(217,119,6,.14);color:var(--gd)">
+          Ground Floor · Co-Working Hub &amp; Smart Parcel Lockers (Base Load)
+        </div>
+        <p class="text-xs mut mt-2">Tap any pod above to toggle between <strong>Occupied</strong> and <strong>Vacant (Auto-Standby)</strong>.</p>
+      </div>
+      <div class="card space-y-3" id="pw"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex flex-wrap justify-between items-baseline gap-2">
+        <h3 class="font-bold">Tenant “Green Points” Dynamic Rebate &amp; Retention Engine</h3>
+        <span class="text-xs font-semibold" style="color:var(--em)">Drives &gt;80% Renewal &amp; 35% Organic Referrals</span>
+      </div>
+      <label class="text-sm block mt-2">
+        Monthly room energy use vs. personal baseline target: <b id="gu" class="acc"></b>
+        <input id="g" type="range" min="70" max="120" value="90">
+      </label>
+      <div id="gp" class="grid grid-cols-3 gap-3 mt-3 text-center"></div>
+    </div>
+
+    <p class="text-xs mut">
+      <strong>Engineering Assumptions:</strong> Conventional shophouse room load 1.00 kW occupied / 0.45 kW idle; LokaOS Edge-AI pod 0.68 kW occupied (−32%, aligned with IEA smart-building efficiency benchmarks) / 0.05 kW deep standby; common areas 2.00 kW vs. 1.36 kW; 5.5 kWp rooftop solar PV averaging 1.20 kW daytime offset; commercial tariff $0.09/kWh at 40% duty cycle.
+    </p>
+  </section>
+
+  <!-- TAB 3: VERIFIED ESG LEDGER & 3-GATE PROPERTY RISK AUDIT -->
+  <section id="t3" class="sec space-y-4">
+    <div class="card">
+      <h2 class="font-extrabold text-lg acc">LokaOS Live ESG &amp; Embodied Carbon Ledger</h2>
+      <p class="text-xs mut mt-0.5">Life-Cycle Assessment (LCA) benchmarked against World Green Building Council (WGBC) &amp; IFC EDGE standards.</p>
+      <div class="mt-4 space-y-3 text-sm">
+        <div>
+          <div class="flex justify-between mb-1"><span>New Concrete Shophouse Construction</span><b>218 t CO₂e</b></div>
+          <div class="bar"><i style="width:100%;background:#6B6460"></i></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1"><span>LokaLoop Adaptive Reuse (Structural Preservation + Dry Retrofit)</span><b style="color:var(--em)">76 t CO₂e</b></div>
+          <div class="bar"><i style="width:34.9%;background:var(--em)"></i></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+        <div class="rounded-xl p-3" style="background:rgba(5,150,105,.11)">
+          <div class="h font-extrabold text-xl" style="color:var(--em)">−65%</div>
+          <div class="text-xs mut mt-0.5">Embodied carbon</div>
+        </div>
+        <div class="rounded-xl p-3" style="background:rgba(5,150,105,.11)">
+          <div class="h font-extrabold text-xl" style="color:var(--em)">−142 t</div>
+          <div class="text-xs mut mt-0.5">CO₂e saved / bldg</div>
+        </div>
+        <div class="rounded-xl p-3" style="background:rgba(5,150,105,.11)">
+          <div class="h font-extrabold text-xl" style="color:var(--em)">−40%</div>
+          <div class="text-xs mut mt-0.5">Municipal water use</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t" style="border-color:var(--line)">
+        <div class="flex flex-wrap gap-2">
+          <span class="pill" style="background:#FCC30B;color:#3A2C00">SDG 7 · Clean Energy</span>
+          <span class="pill" style="background:#FD9D24;color:#3A2000">SDG 11 · Sustainable Cities</span>
+          <span class="pill" style="background:#BF8B2E;color:#FFFFFF">SDG 12 · Responsible Consumption</span>
+        </div>
+        <p class="text-xs mut">Active portfolio impact: <b id="pc" class="acc"></b></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="font-extrabold text-lg acc">3-Gate Bankable Asset Due Diligence</h2>
+      <p class="text-xs mut mt-0.5">Zero CAPEX is deployed until an idle shophouse passes all three legal, regulatory, and structural gates. Tap each gate to inspect kill criteria.</p>
+      <div id="gates" class="grid md:grid-cols-3 gap-3 mt-3"></div>
+      <div id="gd" class="mt-3 rounded-xl p-4 text-sm" style="background:var(--soft)"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const $ = i => document.getElementById(i);
+const f$ = x => '$' + Math.round(x).toLocaleString('en-US');
+const pc = x => (x * 100).toFixed(1) + '%';
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.sec').forEach(x => x.classList.toggle('on', x.id === b.dataset.t));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+const PR = { pess: [65, 55], base: [85, 68], opt: [95, 75] };
+const gr = o => 36000 * o / 0.85 + 12000;
+const ox = o => 10800 + 0.1 * gr(o);
+
+function calc() {
+  const n = +$('n').value;
+  const s = +$('s').value / 100;
+  const r = Math.min(+$('r').value / 100, s);
+  const rows = [];
+  let c = 0, pb = null;
+
+  for (let y = 1; y <= 5; y++) {
+    const o = y === 1 ? r : s;
+    const g = gr(o);
+    const op = ox(o) + (y === 1 ? 2800 : 0);
+    const noi = g - op;
+    const ll = 0.55 * noi;
+    if (pb === null && c + ll >= 45000) {
+      pb = (y - 1) + (45000 - c) / ll;
+    }
+    c += ll;
+    rows.push({ y, o, g, op, noi, ll, ow: 0.45 * noi, cum: c - 45000 });
+  }
+
+  const npv = k => rows.reduce((a, x) => a + x.ll / Math.pow(1 + k, x.y), -45000);
+  let lo = -0.5, hi = 3;
+  for (let i = 0; i < 60; i++) {
+    const m = (lo + hi) / 2;
+    npv(m) > 0 ? lo = m : hi = m;
+  }
+  return { n, s, r, rows, pb, irr: (lo + hi) / 2 };
+}
+
+function sim() {
+  const m = calc();
+  const { n, rows } = m;
+  const st = rows[1];
+
+  $('vn').textContent = n + (n > 1 ? ' Buildings' : ' Pilot Building');
+  $('vs').textContent = Math.round(m.s * 100) + '%';
+  $('vr').textContent = Math.round(m.r * 100) + '%';
+
+  const K = [
+    ['Annual Gross Revenue', f$(st.g * n), 'Steady state (Yrs 2–5)', 'var(--gd)'],
+    ['Net Operating Income', f$(st.noi * n), 'After OPEX & 10% reserve', 'var(--gd)'],
+    ['Payback Period', m.pb === null ? '> 5.0 yrs' : m.pb.toFixed(1) + ' yrs', 'CAPEX ' + f$(45000 * n), 'var(--acc)'],
+    ['5-Year Project IRR', m.irr <= -0.49 ? '< 0%' : pc(m.irr), 'LokaLoop 55% share', 'var(--em)']
+  ];
+  $('kpi').innerHTML = K.map(k => `
+    <div class="card">
+      <div class="text-xs mut font-semibold">${k[0]}</div>
+      <div class="h font-extrabold text-2xl mt-1" style="color:${k[3]}">${k[1]}</div>
+      <div class="text-xs mut mt-1">${k[2]}</div>
+    </div>
+  `).join('');
+
+  const mx = Math.max(45000 * n, (rows[4].cum + 45000) * n) * 1.14;
+  const W = 640, H = 225, bw = 74;
+  const cy = v => H - 30 - (v / mx) * (H - 56);
+  let sv = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cumulative cash chart">`;
+  sv += `<line x1="20" x2="${W - 10}" y1="${cy(45000 * n)}" y2="${cy(45000 * n)}" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  sv += `<text x="22" y="${cy(45000 * n) - 7}" font-size="13" font-weight="700" fill="#B45309">Initial CAPEX: ${f$(45000 * n)}</text>`;
+
+  rows.forEach((x, i) => {
+    const v = (x.cum + 45000) * n;
+    const bx = 56 + i * 120;
+    const ok = v >= 45000 * n;
+    sv += `<rect x="${bx}" y="${cy(v)}" width="${bw}" height="${H - 30 - cy(v)}" rx="7" fill="${ok ? '#059669' : '#D97706'}"/>`;
+    sv += `<text x="${bx + bw / 2}" y="${cy(v) - 7}" font-size="13" font-weight="700" text-anchor="middle" fill="#241C1C">${f$(v)}</text>`;
+    sv += `<text x="${bx + bw / 2}" y="${H - 10}" font-size="13" font-weight="600" text-anchor="middle" fill="#685F5A">Year ${x.y}</text>`;
+  });
+  $('chart').innerHTML = sv + '</svg>';
+
+  const R = (l, fn, b) => `<tr${b ? ' style="font-weight:700;background:rgba(243,237,229,0.5)"' : ''}><td>${l}</td>${rows.map(fn).map(v => `<td>${v}</td>`).join('')}</tr>`;
+  $('tbl').innerHTML = `
+    <table>
+      <tr><th>Line Item (${n} Bldg${n > 1 ? 's' : ''})</th>${rows.map(x => `<th>Year ${x.y}</th>`).join('')}</tr>
+      ${R('Occupancy Rate', x => Math.round(x.o * 100) + '%')}
+      ${R('Gross Revenue', x => f$(x.g * n))}
+      ${R('OPEX, 10% Reserve & Y1 Launch', x => '−' + f$(x.op * n))}
+      ${R('Net Operating Income (NOI)', x => f$(x.noi * n), true)}
+      ${R('LokaLoop Share (55%)', x => f$(x.ll * n))}
+      ${R('Shophouse Owner Share (45%)', x => f$(x.ow * n))}
+      ${R('Cumulative Net vs. CAPEX', x => (x.cum < 0 ? '−' : '+') + f$(Math.abs(x.cum * n)), true)}
+    </table>
+    <div class="text-xs mut mt-2">Year 0 Initial CAPEX Outlay: <strong>−${f$(45000 * n)}</strong> · Year 1 includes one-time <strong>−${f$(2800 * n)}</strong> lease-up launch cost.</div>
+  `;
+
+  const cl = 36000 * m.s / 0.85;
+  const op = ox(m.s);
+  const ocp = 14 * m.s;
+  const own = 0.45 * st.noi;
+  const bl = (a, b, c) => `
+    <div class="mb-2.5">
+      <div class="flex justify-between text-xs sm:text-sm mb-1"><span>${a}</span><b>${b}</b></div>
+      <div class="bar"><i style="width:${Math.min(100, c)}%;background:var(--gd)"></i></div>
+    </div>
+  `;
+
+  $('ue').innerHTML = `
+    <div class="card">
+      <h3 class="font-bold mb-2.5">Per-Building CAPEX · $45,000</h3>
+      ${bl('Modular eco-interior dry retrofit (55%)', '$24,750', 55)}
+      ${bl('Wireless LoRaWAN IoT & rooftop solar PV (25%)', '$11,250', 25)}
+      ${bl('PBG/SLF fire-safety permits & 3D audit (20%)', '$9,000', 20)}
+
+      <h3 class="font-bold mt-4 mb-2.5">Steady Annual Revenue · ${f$(st.g)}</h3>
+      ${bl('Co-living (' + ocp.toFixed(1) + ' pods × ' + f$(cl / 12 / ocp) + '/mo)', f$(cl), cl / st.g * 100)}
+      ${bl('Ground-floor co-working & smart lockers (15%)', '$7,200', 7200 / st.g * 100)}
+      ${bl('B2B LokaOS SaaS & utility spread (10%)', '$4,800', 4800 / st.g * 100)}
+      <div class="mt-3 rounded-xl p-2.5 text-xs" style="background:rgba(5,150,105,.1);color:#065F46">
+        <strong>Tenant Value Benchmark:</strong> $250/mo avg all-inclusive vs. $335/mo conventional CBD studio + utilities (<strong>25% tenant rent savings</strong>).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="font-bold mb-2.5">Steady Annual OPEX &amp; Reserve · ${f$(op)}</h3>
+      ${bl('Cloud Edge-AI & connectivity (15% of base)', '$1,620', 10.4)}
+      ${bl('Net utilities & preventive maintenance (45%)', '$4,860', 31.2)}
+      ${bl('Community ops & digital marketing (40%)', '$4,320', 27.7)}
+      ${bl('Sinking & vacancy reserve (10% of gross)', f$(0.1 * st.g), (0.1 * st.g) / op * 100)}
+      <div class="text-xs mut mb-3">+ <strong>$2,800</strong> one-time Year-1 lease-up &amp; onboarding launch cost.</div>
+
+      <h3 class="font-bold mt-3 mb-2.5">NOI Profit Split · ${f$(st.noi)} / yr</h3>
+      ${bl('LokaLoop Operator Share (55%)', f$(0.55 * st.noi), 55)}
+      ${bl('Shophouse Owner Passive Share (45%)', f$(own), 45)}
+      <p class="text-xs mut mt-1">Delivers a <strong>${pc(own / 162000)}–${pc(own / 132500)}</strong> hands-free annual yield on a $132.5k–$162k idle-shophouse valuation.</p>
+    </div>
+  `;
+  esg();
+}
+
+document.querySelectorAll('#t1 input').forEach(i => i.oninput = () => {
+  document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('on'));
+  sim();
+});
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  const p = PR[b.dataset.p];
+  $('s').value = p[0];
+  $('r').value = p[1];
+  document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b));
+  sim();
+});
+
+const occ = Array(14).fill(true);
+const FL = [['Floor 4 · Pods 10–14', [10, 11, 12, 13, 14]], ['Floor 3 · Pods 05–09', [5, 6, 7, 8, 9]], ['Floor 2 · Pods 01–04', [1, 2, 3, 4]]];
+
+function pods() {
+  $('floors').innerHTML = FL.map(([l, ids]) => `
+    <div>
+      <div class="text-xs mut font-medium mb-1">${l}</div>
+      <div class="grid gap-2" style="grid-template-columns:repeat(${ids.length},1fr)">
+        ${ids.map(i => `<button class="pod ${occ[i - 1] ? '' : 'off'}" data-i="${i}">P${String(i).padStart(2, '0')}<br><span style="font-weight:500;font-size:10px">${occ[i - 1] ? 'Occupied' : 'Standby'}</span></button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.pod').forEach(b => b.onclick = () => {
+    occ[b.dataset.i - 1] = !occ[b.dataset.i - 1];
+    pods();
+  });
+
+  const k = occ.filter(Boolean).length;
+  const cv = occ.reduce((a, o) => a + (o ? 1 : 0.45), 2);
+  const lk = occ.reduce((a, o) => a + (o ? 0.68 : 0.05), 1.36);
+  const net = Math.max(0, lk - 1.2);
+  const bill = x => x * 288 * 0.09;
+  const sv = 1 - lk / cv;
+
+  const br = (a, v, w, c) => `
+    <div>
+      <div class="flex justify-between text-xs sm:text-sm mb-1"><span>${a}</span><b>${v}</b></div>
+      <div class="bar"><i style="width:${w}%;background:${c}"></i></div>
+    </div>
+  `;
+
+  $('pw').innerHTML = `
+    <h3 class="font-bold">Live Building Power Draw · ${k}/14 Pods Occupied</h3>
+    ${br('Conventional shophouse baseline', cv.toFixed(2) + ' kW', 100, '#6B6460')}
+    ${br('LokaOS Edge-AI automation', lk.toFixed(2) + ' kW', (lk / cv) * 100, 'var(--em)')}
+    ${br('LokaOS net of 5.5 kWp rooftop PV (−1.2 kW)', net.toFixed(2) + ' kW', (net / cv) * 100, 'var(--gd)')}
+    <div class="grid grid-cols-2 gap-3 text-center pt-1">
+      <div class="rounded-xl p-3" style="background:rgba(5,150,105,.12)">
+        <div class="h font-extrabold text-2xl" style="color:var(--em)">${pc(sv)}</div>
+        <div class="text-xs mut mt-0.5">Edge-AI utility cut (32% full load)</div>
+      </div>
+      <div class="rounded-xl p-3" style="background:rgba(217,119,6,.14)">
+        <div class="h font-extrabold text-2xl" style="color:var(--gd)">${pc(1 - net / cv)}</div>
+        <div class="text-xs mut mt-0.5">Total cut incl. rooftop solar</div>
+      </div>
+    </div>
+    <div class="rounded-xl p-3 text-sm" style="background:var(--soft)">
+      Est. monthly grid electricity: <s class="mut">${f$(bill(cv))}</s> → <b class="acc">${f$(bill(net))}</b> · saves <b>${f$(12 * (bill(cv) - bill(net)))}/yr</b>
+    </div>
+  `;
+}
+
+$('allOn').onclick = () => { occ.fill(true); pods(); };
+$('night').onclick = () => { occ.fill(true); [1, 4, 7, 10, 13, 14].forEach(i => occ[i - 1] = false); pods(); };
+
+function gp() {
+  const u = +$('g').value;
+  const rb = u >= 100 ? 0 : Math.min(20, 5 + ((100 - u) / 30) * 15);
+  const rn = rb === 0 ? 74 : 80 + ((rb - 5) / 15) * 10;
+  $('gu').textContent = u + '% of target';
+  $('gp').innerHTML = [
+    ['Monthly Rent Rebate', rb ? '$' + rb.toFixed(0) + '/mo' : '$0', 'var(--gd)'],
+    ['Green Points Earned', Math.round(rb * 50).toLocaleString('en-US') + ' pts', 'var(--em)'],
+    ['Projected Renewal', rn.toFixed(0) + '%', rn > 80 ? 'var(--em)' : 'var(--mut)']
+  ].map(a => `
+    <div class="rounded-xl p-3" style="background:var(--soft)">
+      <div class="h font-extrabold text-xl" style="color:${a[2]}">${a[1]}</div>
+      <div class="text-xs mut mt-0.5">${a[0]}</div>
+    </div>
+  `).join('');
+}
+$('g').oninput = gp;
+
+const GT = [
+  ['Gate 1', 'Legal & Title Verification', ['Clean SHM freehold/leasehold certificate audit', 'Zero inheritance, tax lien, or bank collateral disputes', 'Binding 15-year master revenue-share agreement'], 'Any open dispute or unverified ownership immediately disqualifies the asset.'],
+  ['Gate 2', 'Regulatory & Fire-Safety Compliance', ['Commercial-to-co-living zoning verification', 'PBG (building approval) & SLF (occupancy certificate) clearance', 'Fire-escape egress, smoke detector, & municipal sanitation compliance'], 'Uncurable zoning or fire-egress deficits halt onboarding before CAPEX release.'],
+  ['Gate 3', '3D Laser Scan & Fixed-Price EPC', ['LiDAR structural integrity & load-bearing scan', 'Fixed-price solar PV & recycled modular supplier lock-in (hedging inflation)', 'Green-light: 45-day dry modular assembly commences'], 'Failed structural audit or unlocked supplier pricing freezes CAPEX disbursement.']
+];
+let gi = 0;
+function gates() {
+  $('gates').innerHTML = GT.map((g, i) => `
+    <button class="card text-left cursor-pointer" data-g="${i}" style="${i === gi ? 'border:2px solid #5C1616;background:rgba(92,22,22,0.03)' : ''}">
+      <span class="pill" style="background:rgba(92,22,22,.12);color:var(--acc)">${g[0]}</span>
+      <div class="h font-bold mt-2 text-sm">${g[1]}</div>
+    </button>
+  `).join('');
+  const g = GT[gi];
+  $('gd').innerHTML = `
+    <b class="acc">${g[0]} — ${g[1]}</b>
+    <ul class="mt-2 space-y-1.5">${g[2].map(x => `<li>✓ ${x}</li>`).join('')}</ul>
+    <p class="text-xs mut mt-2.5 pt-2 border-t" style="border-color:var(--line)"><strong>Kill Criterion:</strong> ${g[3]}</p>
+  `;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gi = +b.dataset.g; gates(); });
+}
+
+function esg() {
+  const n = +$('n').value;
+  $('pc').textContent = n + ' building' + (n > 1 ? 's' : '') + ' → −' + (142 * n) + ' t CO₂e avoided';
+}
+
+sim();
+pods();
+gp();
+gates();
+</script>
+</body>
+</html>
